@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "client": [
     "core.Vec3dMixin",
+    "core.BlockMixin",
+    "core.BlockRenderManagerMixin",
     "core.TessellatorMixin",
     "core.TessellatorInvoker",
     "core.WorldRendererMixin",
