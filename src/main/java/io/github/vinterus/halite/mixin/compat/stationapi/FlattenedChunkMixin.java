@@ -19,13 +19,15 @@ import java.lang.invoke.VarHandle;
  *
  * <p>Only the store is changed, so looking up a section that exists costs what it always did. The exchange also
  * publishes the finished section: its sky light is filled after the constructor, and must be visible with it.
+ *
+ * <p>A StationAPI that fixes this itself has no such store any more, and then there is nothing to change.
  */
 @Mixin(value = FlattenedChunk.class, remap = false)
 public abstract class FlattenedChunkMixin {
     @Unique
     private static final VarHandle halite$SECTION = MethodHandles.arrayElementVarHandle(ChunkSection[].class);
 
-    @Redirect(method = "getOrCreateSection", at = @At(value = "FIELD", args = "array=set",
+    @Redirect(method = "getOrCreateSection", require = 0, expect = 0, at = @At(value = "FIELD", args = "array=set",
             target = "Lnet/modificationstation/stationapi/impl/world/chunk/FlattenedChunk;sections:[Lnet/modificationstation/stationapi/impl/world/chunk/ChunkSection;"))
     private void halite$keepFirstSection(ChunkSection[] sections, int index, ChunkSection created, @Local LocalRef<ChunkSection> result) {
         ChunkSection first = (ChunkSection) halite$SECTION.compareAndExchange(sections, index, (ChunkSection) null, created);
