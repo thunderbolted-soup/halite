@@ -6,6 +6,7 @@
   "client": [
     "stationapi.BakedModelRendererImplMixin",
     "stationapi.BiomeColorInterpolatorMixin",
+    "stationapi.FlattenedChunkMixin",
     "stationapi.FlattenedWorldChunkLoaderMixin",
     "stationapi.PalettedContainerAccessor",
     "stationapi.StationTessellatorImplMixin",
