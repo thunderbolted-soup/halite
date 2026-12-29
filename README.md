@@ -1,5 +1,5 @@
 > **Unofficial build.** This is [VinTeRuS/halite](https://github.com/VinTeRuS/halite) 0.5.0-alpha with a few bug fixes,
-> version `0.5.0-alpha+fixes.4`, on the branch `fixes`. It is not made or endorsed by the author of Halite: report
+> version `0.5.0-alpha+fixes.5`, on the branch `light-marks`. It is not made or endorsed by the author of Halite: report
 > problems with this build here, not to them. Same license, LGPL-3.0; the changes were made in December 2026.
 >
 > What is changed, one commit each:
@@ -8,7 +8,7 @@
 > - the block entity renderer map is locked against the chunk builder threads (crash on entering a world);
 > - the light emission of the block being rendered is kept per thread;
 > - StationAPI's biome colour interpolators are used by one thread at a time;
-> - threaded lighting mods such as Shineko get to finish their updates and have them shown;
+> - threaded lighting mods such as Shineko get to finish their updates and have them shown, and what they name is all that is rebuilt (with a Shineko that does not say it names the diagonal sections, those around too);
 > - sections still being built are rebuilt when the sky brightness changes;
 > - two threads creating the same chunk section no longer lose a block (does nothing if StationAPI already fixes it).
 >

@@ -5,6 +5,7 @@ import io.github.vinterus.halite.client.HaliteStats;
 import io.github.vinterus.halite.client.render.CloudRenderer;
 import io.github.vinterus.halite.client.render.HaliteWorldRenderer;
 import io.github.vinterus.halite.client.render.HaliteWorldRendererHolder;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
@@ -40,6 +41,15 @@ public abstract class WorldRendererMixin implements HaliteWorldRendererHolder {
     @Shadow private World world;
     @Shadow private TextureManager textureManager;
     @Shadow private int ticks;
+
+    /**
+     * Shineko up to 1.0.0-alpha.5 names the section of a changed place and those across a face from it, but not those
+     * across an edge or a corner, whose smooth light reads that place too. A Shineko that names them all says so in
+     * its mod metadata; with an older one the sections around every named one are marked here.
+     */
+    @Unique
+    private static final boolean halite$WIDEN_MARKS = FabricLoader.getInstance().getModContainer("shineko")
+            .map(shineko -> !shineko.getMetadata().containsCustomValue("shineko:names_diagonals")).orElse(false);
 
     @Unique
     private final CloudRenderer halite$clouds = new CloudRenderer();
@@ -138,6 +148,13 @@ public abstract class WorldRendererMixin implements HaliteWorldRendererHolder {
      */
     @Inject(method = "markDirty(IIIIII)V", at = @At("HEAD"), cancellable = true)
     private void halite$markDirty(int minX, int minY, int minZ, int maxX, int maxY, int maxZ, CallbackInfo ci) {
+        if (!halite$WIDEN_MARKS) {
+            // the sections of the box and no others, as vanilla does: the caller names everything that looks different
+            this.halite$renderer.markDirty(minX, minY, minZ, maxX, maxY, maxZ);
+            ci.cancel();
+            return;
+        }
+
         // whole sections plus their face neighbours: a change in light at a border shows on the next section too
         int x0 = minX & ~15, y0 = minY & ~15, z0 = minZ & ~15;
         int x1 = maxX | 15, y1 = maxY | 15, z1 = maxZ | 15;
