@@ -10,6 +10,7 @@ import net.minecraft.world.chunk.ChunkCache;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -60,31 +61,31 @@ public class ChunkCacheMixin implements TerrainPregen.ChunkCacheAccess {
         return (chunkX & 3) | (chunkZ & 3) << 2;
     }
 
-    @Inject(method = "getChunk", at = @At("HEAD"), cancellable = true)
-    private void halite$cachedChunk(int chunkX, int chunkZ, CallbackInfoReturnable<Chunk> cir) {
+    /**
+     * @author Halite
+     * @reason the cache check has to be part of the method itself: with the other threads' path added to injected
+     * handlers, the callback objects were no longer optimised away and the game thread allocated far more
+     */
+    @Overwrite
+    public Chunk getChunk(int chunkX, int chunkZ) {
         if (Thread.currentThread() != this.halite$owner) {
-            Chunk loaded;
             synchronized (this.halite$mapLock) {
-                loaded = (Chunk) this.chunkByPos.get(ChunkPos.hashCode(chunkX, chunkZ));
+                Chunk loaded = (Chunk) this.chunkByPos.get(ChunkPos.hashCode(chunkX, chunkZ));
+                return loaded == null ? this.empty : loaded;
             }
-            cir.setReturnValue(loaded == null ? this.empty : loaded);
-            return;
         }
         int slot = halite$slot(chunkX, chunkZ);
         Chunk chunk = this.halite$chunks[slot];
         if (chunk != null && this.halite$keys[slot] == ChunkPos.hashCode(chunkX, chunkZ)) {
-            cir.setReturnValue(chunk);
+            return chunk;
         }
-    }
-
-    @Inject(method = "getChunk", at = @At("RETURN"))
-    private void halite$rememberChunk(int chunkX, int chunkZ, CallbackInfoReturnable<Chunk> cir) {
-        if (Thread.currentThread() != this.halite$owner) {
-            return;
+        chunk = (Chunk) this.chunkByPos.get(ChunkPos.hashCode(chunkX, chunkZ));
+        if (chunk == null) {
+            chunk = ((ChunkCache) (Object) this).loadChunk(chunkX, chunkZ);
         }
-        int slot = halite$slot(chunkX, chunkZ);
         this.halite$keys[slot] = ChunkPos.hashCode(chunkX, chunkZ);
-        this.halite$chunks[slot] = cir.getReturnValue();
+        this.halite$chunks[slot] = chunk;
+        return chunk;
     }
 
     @Inject(method = "isChunkLoaded", at = @At("HEAD"), cancellable = true)
