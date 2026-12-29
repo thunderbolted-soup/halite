@@ -10,7 +10,8 @@
 > - StationAPI's biome colour interpolators are used by one thread at a time;
 > - threaded lighting mods such as Shineko get to finish their updates and have them shown, and what they name is all that is rebuilt (with a Shineko that does not say it names the diagonal sections, those around too);
 > - sections still being built are rebuilt when the sky brightness changes;
-> - two threads creating the same chunk section no longer lose a block (does nothing if StationAPI already fixes it).
+> - two threads creating the same chunk section no longer lose a block (does nothing if StationAPI already fixes it);
+> - when a block changes how far down the sky reaches, the right column of sections is rebuilt (vanilla names the one near the origin).
 >
 > Made with AI assistance.
 
