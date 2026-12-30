@@ -1,5 +1,5 @@
 > **Unofficial build.** This is [VinTeRuS/halite](https://github.com/VinTeRuS/halite) 0.5.0-alpha with a few bug fixes,
-> version `0.5.0-alpha+fixes.5`, on the branch `light-marks`. It is not made or endorsed by the author of Halite: report
+> version `0.5.0-alpha+fixes.5`, on the branch `fixes`. It is not made or endorsed by the author of Halite: report
 > problems with this build here, not to them. Same license, LGPL-3.0; the changes were made in December 2026.
 >
 > What is changed, one commit each:
